@@ -1,0 +1,30 @@
+version: '3'
+
+services:
+  document-intelligence:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./data/input:/data/input
+      - ./data/output:/data/output
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    command: python main.py --mode batch --input /data/input --output /data/output --optimize
+
+  # Optional service for visualization/monitoring
+  dashboard:
+    image: nginx:alpine
+    volumes:
+      - ./data/output:/usr/share/nginx/html
+    ports:
+      - "8080:80"
+    depends_on:
+      - document-intelligence

@@ -1,0 +1,16 @@
+torch>=2.0.0
+transformers==4.35.0
+detectron2
+layoutlmv3
+ultralytics
+easyocr
+paddlepaddle
+paddleocr
+TrOCR
+table-transformer
+blip2-opt
+fasttext
+opencv-python
+albumentations
+tensorrt
+onnxruntime-gpu
