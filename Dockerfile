@@ -1,31 +1,35 @@
-FROM pytorch/pytorch:2.0.0-cuda11.7-cudnn8
+FROM node:22-slim AS web-build
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    tesseract-ocr-all \
-    libgl1 \
-    libglib2.0-0 \
-    libsm6 \
-    libxext6 \
-    libxrender-dev \
-    && rm -rf /var/lib/apt/lists/*
+WORKDIR /web
+COPY web/package*.json ./
+RUN npm ci
+COPY web/ ./
+RUN npm run build
 
-# Set working directory
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    MULTIDOC_DATABASE_URL=sqlite:////data/multidoc.db \
+    MULTIDOC_STORAGE_DIR=/data/storage
+
 WORKDIR /app
 
-# Copy requirements file
-COPY requirements.txt .
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libglib2.0-0 \
+    libgl1 \
+    && rm -rf /var/lib/apt/lists/*
 
-# Install Python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+COPY pyproject.toml README.md ./
+COPY multidoc/ ./multidoc/
+COPY main.py ./main.py
+COPY --from=web-build /web/dist ./web/dist
 
-# Copy source code
-COPY *.py /app/
-COPY models/ /app/models/
+RUN pip install --no-cache-dir .
 
-# Set environment variables
-ENV PYTHONUNBUFFERED=1
-ENV CUDA_VISIBLE_DEVICES=0
+EXPOSE 8000
+VOLUME ["/data"]
 
-# Run the application
-CMD ["python", "main.py", "--mode", "batch", "--input", "/data/input", "--output", "/data/output"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3).read()"
+
+CMD ["multidoc", "serve", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,9 +1,5 @@
 import numpy as np
-import torch
-from sklearn.metrics import accuracy_score
-import sacrebleu
-from transformers import AutoTokenizer, AutoModel
-import torch.nn.functional as F
+
 
 def calculate_iou(box1, box2):
     """
@@ -145,7 +141,7 @@ def CER(pred_text, gt_text):
     total_chars = 0
     total_edits = 0
     
-    for p, g in zip(pred_text, gt_text):
+    for p, g in zip(pred_text, gt_text, strict=False):
         # Calculate edit distance
         d = levenshtein_distance(p, g)
         total_edits += d
@@ -170,7 +166,7 @@ def WER(pred_text, gt_text):
     total_words = 0
     total_edits = 0
     
-    for p, g in zip(pred_text, gt_text):
+    for p, g in zip(pred_text, gt_text, strict=False):
         # Split into words
         p_words = p.split()
         g_words = g.split()
@@ -227,6 +223,15 @@ def bert_score(pred_desc, gt_desc, model_name="bert-base-uncased"):
     Returns:
         BERTScore (F1)
     """
+    try:
+        import torch
+        import torch.nn.functional as F
+        from transformers import AutoModel, AutoTokenizer
+    except ImportError as exc:
+        raise RuntimeError(
+            "BERTScore evaluation requires the optional torch and transformers dependencies."
+        ) from exc
+
     # Load model and tokenizer
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     model = AutoModel.from_pretrained(model_name)
@@ -237,7 +242,7 @@ def bert_score(pred_desc, gt_desc, model_name="bert-base-uncased"):
     
     f1_scores = []
     
-    for p, g in zip(pred_desc, gt_desc):
+    for p, g in zip(pred_desc, gt_desc, strict=False):
         # Tokenize
         p_tokens = tokenizer(p, return_tensors="pt", padding=True, truncation=True)
         g_tokens = tokenizer(g, return_tensors="pt", padding=True, truncation=True)
@@ -299,6 +304,14 @@ def evaluate(predictions, ground_truth):
     Returns:
         Dictionary of evaluation metrics
     """
+    try:
+        import sacrebleu
+        from sklearn.metrics import accuracy_score
+    except ImportError as exc:
+        raise RuntimeError(
+            "Full evaluation requires optional dependencies: sacrebleu and scikit-learn."
+        ) from exc
+
     # Extract boxes, text, descriptions, and languages
     pred_boxes = []
     gt_boxes = []
@@ -309,7 +322,7 @@ def evaluate(predictions, ground_truth):
     pred_lang = []
     gt_lang = []
     
-    for pred, gt in zip(predictions, ground_truth):
+    for pred, gt in zip(predictions, ground_truth, strict=False):
         # Extract boxes
         for p_elem in pred["elements"]:
             if "bbox" in p_elem and "type" in p_elem:

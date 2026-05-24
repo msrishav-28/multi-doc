@@ -24,13 +24,26 @@ var/
 .installed.cfg
 *.egg
 
+# Local environment/secrets
+.env
+.env.*
+
 # Data directories
 data/
 !data/models/
+!data/input/
 
 # Docker
 .dockerignore
 docker-compose*.yml
+
+# Frontend deps/build
+web/node_modules/
+web/dist/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
 
 # Editor directories and files
 .idea

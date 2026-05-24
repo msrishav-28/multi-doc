@@ -2,7 +2,6 @@
 
 # Dependencies
 node_modules/
-package-lock.json
 yarn.lock
 pnpm-lock.yaml
 
@@ -29,6 +28,16 @@ build/
 __pycache__/
 *.pyc
 .pytest_cache/
+.ruff_cache/
+data/storage/
+data/output/
+data/*.db
+data/*.log
+*.sqlite
+*.sqlite3
+web/node_modules/
+web/dist/
+*.tsbuildinfo
 
 # Logs
 logs/
