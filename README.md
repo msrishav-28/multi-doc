@@ -4,6 +4,18 @@ Multidoc is a self-hosted document intelligence product for RAG and knowledge te
 
 The default install is intentionally lightweight and CPU-safe. Heavy model integrations such as Docling, PaddleOCR, Surya, and Marker are optional extras.
 
+## Product Scope
+
+Multidoc is built for teams that need to convert local documents into reviewable, structured artifacts for retrieval pipelines. The beta focuses on:
+
+- PDF/image upload and validation.
+- Page previews for visual review.
+- Digital PDF text extraction.
+- Canonical JSON, Markdown, and JSONL chunk exports.
+- Single-workspace self-hosted operation.
+
+The beta does not claim production OCR quality for scanned documents unless an optional OCR adapter is installed and validated.
+
 ## Quick Start
 
 ```bash
@@ -34,6 +46,8 @@ multidoc serve
 
 Then open `http://127.0.0.1:8000/documents`.
 
+On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp .env.example .env`.
+
 ## Environment
 
 ```text
@@ -45,9 +59,26 @@ MULTIDOC_API_KEYS=
 MULTIDOC_DEFAULT_PROCESSOR=balanced
 MULTIDOC_ENABLE_GPU=false
 MULTIDOC_LOG_LEVEL=info
+MULTIDOC_SESSION_SECRET=change-me-before-production
+MULTIDOC_SECURE_COOKIES=false
+MULTIDOC_PROCESSING_TIMEOUT_SECONDS=900
 ```
 
 If `MULTIDOC_ADMIN_PASSWORD` and `MULTIDOC_API_KEYS` are unset, the app runs in local development mode with auth disabled.
+
+## Documentation
+
+- [Docs index](docs/README.md)
+- [Installation and local development](docs/INSTALLATION.md)
+- [API reference](docs/API.md)
+- [Configuration](docs/CONFIGURATION.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Deployment](docs/DEPLOYMENT.md)
+- [Processor adapters](docs/PROCESSORS.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Beta release checklist](docs/BETA_RELEASE.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
 
 ## Processor Profiles
 
@@ -92,3 +123,7 @@ Still experimental:
 ## Security Posture
 
 This v1 is designed for self-hosted single-workspace use. Uploads are validated by extension and file signature, stored under generated document IDs, and never served from arbitrary user-provided paths. API keys and password-protected web sessions can be enabled with environment variables.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
